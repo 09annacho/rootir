@@ -2,22 +2,32 @@
 
 An interactive, mobile-first UX research prototype for **Self Archive**: a quiet daily reflection tool that helps users put words to how their day felt and connects check-ins to psychology-backed concepts.
 
-> **Live Demo:** [https://09annacho.github.io/rootir/self_archive_prototype.html](https://09annacho.github.io/rootir/self_archive_prototype.html)
+> **Live Demo:** [https://09annacho.github.io/rootir/self_archive_prototype.html](https://09annacho.github.io/rootir/self_archive_prototype.html) *(and [https://09annacho.github.io/rootir/](https://09annacho.github.io/rootir/) via `index.html` once pushed)*
 
 > **Disclaimer:** This is an educational reflection prototype, not medical advice. Matching is deterministic and rule-based, peer statistics shown in the UI are sample placeholder data, and all entries stay locally in your browser.
 
 ## Getting Started
 
-No build step, packages, or backend are required.
+Requires Node.js (`v26.15.1` LTS installed via `nvm`).
 
-1. Open [self_archive_prototype.html](self_archive_prototype.html) directly in any modern web browser.
-2. *(Optional)* Serve it locally if you prefer:
-   ```bash
-   python3 -m http.server 8000
-   ```
-   Then visit `http://localhost:8000/self_archive_prototype.html`.
+```bash
+npm install
+npm run dev      # Start Vite dev server with hot reload
+npm run build    # Build static site into dist/ (GitHub Pages-ready)
+npm run preview  # Preview the production dist/ build locally
+```
+
+You can still open the original single-file copy [self_archive_prototype.html](self_archive_prototype.html) directly in a browser if you want a zero-tooling snapshot.
 
 On desktop screens, the app renders inside a centered mobile frame (`420px` wide) with a **Reset demo data** button in the footer to clear saved browser state and restore the initial sample entries.
+
+## Running Tests
+
+```bash
+npm test         # Run Vitest unit & structure tests (tests/matcher.test.js)
+npm run test:e2e # Run Playwright E2E UI test in Google Chrome (tests/ui.spec.js)
+npm run test:all # Run unit tests, production build, and E2E test together
+```
 
 ## Features & Screen Flow
 
@@ -40,7 +50,8 @@ The rule-based knowledge base (`ARTICLES_DB`) currently includes four core topic
 
 ## Tech Stack & Data Storage
 
-- **Frontend:** Single standalone HTML file (`HTML`, `CSS`, vanilla `JavaScript`)
+- **Frontend:** Static `HTML`, `CSS`, and vanilla `JavaScript` (ES modules) built with **Vite** (`base: './'` for GitHub Pages), organized into [index.html](index.html), [src/styles/styles.css](src/styles/styles.css), [src/data/articles.js](src/data/articles.js), [src/js/matcher.js](src/js/matcher.js), and [src/js/app.js](src/js/app.js) (original single-file copy kept at [self_archive_prototype.html](self_archive_prototype.html))
+- **Testing:** **Vitest** (unit & structure tests) + **Playwright** (E2E UI test using system Google Chrome)
 - **Typography:** Google Fonts (`Inter` and `Newsreader`)
 - **Persistence:** Browser `localStorage` under the key `self_archive_prototype_v1` (pre-seeded with sample archive items on first load)
 
@@ -48,6 +59,23 @@ The rule-based knowledge base (`ARTICLES_DB`) currently includes four core topic
 
 ```text
 Rootir/
+├── index.html                   # App markup (loads Vite ES module entry)
+├── package.json                 # npm scripts (dev, build, preview, test, test:e2e)
+├── vite.config.js               # Static build (base: './') & Vitest config
+├── playwright.config.js         # E2E config using system Google Chrome
+├── src/
+│   ├── assets/                  # Illustrations & static media (placeholder ready)
+│   ├── data/
+│   │   └── articles.js          # Exported ARTICLES_DB knowledge base
+│   ├── js/
+│   │   ├── app.js               # ES module entry, state & UI logic
+│   │   └── matcher.js           # Exported matchArticles() & escapeHtml()
+│   └── styles/
+│       └── styles.css           # "Warm Paper & Ink" design tokens & styles
+├── tests/
+│   ├── matcher.test.js          # Vitest unit & project structure tests
+│   └── ui.spec.js               # Playwright E2E UI click-through test
+├── self_archive_prototype.html  # Original single-file standalone copy
 ├── README.md
-└── self_archive_prototype.html
+└── AGENTS.md
 ```

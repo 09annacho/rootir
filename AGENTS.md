@@ -15,12 +15,31 @@ Instructions and project log for AI coding agents working in **Rootir**.
 Rootir/
 ├── AGENTS.md                    # Agent guidance & session work log
 ├── README.md                    # Project overview, live demo link, and usage
-└── self_archive_prototype.html  # Complete standalone prototype (HTML/CSS/JS)
+├── .gitignore                   # Ignores node_modules, dist, Playwright artifacts, etc.
+├── package.json                 # Node scripts (dev, build, preview, test, test:e2e, test:all)
+├── package-lock.json            # Locked npm dependency versions
+├── vite.config.js               # Static Vite build (base: './') & Vitest config
+├── playwright.config.js         # Playwright config (channel: 'chrome', vite preview)
+├── index.html                   # App markup (type="module" entry + inline SVG favicon)
+├── src/
+│   ├── assets/                  # Illustrations & static media (tracked via .gitkeep)
+│   ├── data/
+│   │   └── articles.js          # Exported ARTICLES_DB pre-loaded knowledge base
+│   ├── js/
+│   │   ├── app.js               # State, localStorage, UI logic & window handler bindings
+│   │   └── matcher.js           # Pure exported matchArticles() & escapeHtml()
+│   └── styles/
+│       └── styles.css           # "Warm Paper & Ink" design tokens & styles
+├── tests/
+│   ├── matcher.test.js          # Vitest unit & structure tests
+│   └── ui.spec.js               # Playwright E2E UI test (real Google Chrome)
+└── self_archive_prototype.html  # Original single-file standalone copy
 ```
 
 ## Architecture & Conventions
 
-- **Zero-build standalone app:** Everything lives in [self_archive_prototype.html](self_archive_prototype.html) (no bundler, npm packages, or backend). Test by opening the file in a browser or serving with `python3 -m http.server 8000`.
+- **Node + Vite static app (ES modules):** Primary entry point is [index.html](index.html), paired with [src/styles/styles.css](src/styles/styles.css), [src/data/articles.js](src/data/articles.js), [src/js/matcher.js](src/js/matcher.js), and [src/js/app.js](src/js/app.js). Inline `onclick` handlers stay working because `app.js` binds them onto `window`. `vite.config.js` uses `base: './'` so `dist/` deploys cleanly to GitHub Pages. [src/assets/](src/assets/) holds future illustrations/images. [self_archive_prototype.html](self_archive_prototype.html) is kept as the original single-file copy.
+- **Commands:** `npm run dev` (local Vite server), `npm run build` (outputs `dist/`), `npm test` (Vitest), `npm run test:e2e` (Playwright against `vite preview` in Chrome), `npm run test:all` (unit + build + E2E).
 - **Visual design:** "Warm Paper & Ink" palette defined via CSS variables in `:root`, using Google Fonts (`Inter` and `Newsreader`), inside a centered `420px` mobile frame on desktop.
 - **Screens & UI:**
   - `screen-start`: Entry screen with placeholder illustration slot
@@ -38,7 +57,7 @@ Rootir/
 
 - Machine: Intel Mac (`Intel(R) Core(TM) i9-9980HK`, `x86_64`), macOS 15.3.1.
 - **Homebrew is not supported on Intel Macs** (dropped in September 2026); prefer official `.pkg` installers or MacPorts for CLI tools.
-- Tools installed: Apple Git `2.39.5` (`/usr/bin/git`), GitHub CLI `gh` (`/usr/local/bin/gh`).
+- Tools installed: Apple Git `2.39.5` (`/usr/bin/git`), GitHub CLI `gh` (`/usr/local/bin/gh`), `nvm` `v0.41.0` (`~/.nvm`), Node.js `v26.15.1` LTS (`npm` `v11.21.3`), Python `3.14.2`, Google Chrome.
 
 ## Work Log
 
@@ -59,3 +78,27 @@ Rootir/
   - Noted how to check and manage context usage (UI indicator / `/context` in CLI, `/compact` in chat).
 - **Agent documentation**
   - Created `AGENTS.md` with project context, architecture conventions, environment notes, and this work log.
+- **Split prototype into separate files**
+  - Extracted [self_archive_prototype.html](self_archive_prototype.html) into [index.html](index.html) (225 lines), [styles.css](styles.css) (736 lines), and [app.js](app.js) (602 lines) while keeping the original standalone file intact.
+  - Verified exact round-trip fidelity, balanced braces, CSS custom properties, inline `onclick` handler resolution, and JavaScriptCore syntax check (`osascript -l JavaScript`).
+  - Updated `README.md` and `AGENTS.md` to reflect the new structure.
+- **Move JS and CSS into `src/`**
+  - Moved `styles.css` to [src/styles.css](src/styles.css) and `app.js` to [src/app.js](src/app.js).
+  - Updated asset paths in [index.html](index.html) and structure docs in `README.md` and `AGENTS.md`.
+- **Organize `src/` into modular subfolders**
+  - Created `src/assets/` (with `.gitkeep`), `src/data/articles.js` (`ARTICLES_DB`), `src/js/app.js` (state, matcher, UI), and `src/styles/styles.css`.
+  - Updated [index.html](index.html) to load `src/styles/styles.css`, `src/data/articles.js`, and `src/js/app.js` in order.
+  - Verified syntax via JavaScriptCore (`osascript -l JavaScript`), `ARTICLES_DB` load order, `onclick` handlers, and asset path checks.
+  - Updated `README.md` and `AGENTS.md`.
+- **Add zero-dependency UI test suite**
+  - Added [tests/test_static.py](tests/test_static.py) (9 tests checking asset links, load order, screens/disclaimer, `onclick` handlers, `getElementById` targets, CSS custom properties/braces, `ARTICLES_DB` schema, matcher accuracy via JSC, and `escapeHtml()`).
+  - Added [tests/test_ui_e2e.py](tests/test_ui_e2e.py) (headless Google Chrome CDP end-to-end test using only Python 3 stdlib, covering the full 5-screen flow, modal, clarification re-matching, highlights, notes, filters/empty state, `localStorage` persistence, demo reset, and zero console/JS errors).
+  - Ran and passed: `test_static.py` (9/9 in 0.30s) and `test_ui_e2e.py` (1/1 in 1.89s).
+  - Documented test commands in `README.md` and `AGENTS.md`.
+- **Migrate to Node + Vite + ES modules + Vitest + Playwright**
+  - Installed `nvm` `v0.41.0` and Node.js `v26.15.1` LTS (`npm` `v11.21.3`) with default alias `lts/*`.
+  - Added `package.json`, `package-lock.json`, `vite.config.js` (`base: './'` for GitHub Pages), `playwright.config.js` (`channel: 'chrome'` + `vite preview`), and `.gitignore`.
+  - Converted `src/data/articles.js` (`export const ARTICLES_DB`), extracted pure helpers into `src/js/matcher.js` (`matchArticles`, `escapeHtml`), updated `src/js/app.js` to import them and expose inline `onclick` handlers on `window`, and updated `index.html` to load `/src/js/app.js` as `type="module"` (plus an inline SVG favicon to eliminate `/favicon.ico` 404 console errors).
+  - Replaced `tests/test_static.py` and `tests/test_ui_e2e.py` with [tests/matcher.test.js](tests/matcher.test.js) (Vitest, 9 tests) and [tests/ui.spec.js](tests/ui.spec.js) (Playwright E2E full 5-screen flow).
+  - Verified: `npm test` (9/9 in 13ms), `npm run build` (`dist/` built in 128ms with relative `./assets/` paths), and `npm run test:e2e` (1/1 in 5.0s, zero console/page/404 errors).
+  - Updated `README.md` and `AGENTS.md`.
