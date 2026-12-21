@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Self Archive — Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    /* =====================================================================
+       DESIGN TOKENS: Warm Paper & Ink (Minimal, Anti-"AI Slop")
+       ===================================================================== */
+    :root {
+      --bg-desk: #ECE9E1;
+      --bg-paper: #F6F4EF;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EFECE5;
+      --ink-primary: #2B2A27;
+      --ink-secondary: #5C5952;
+      --ink-muted: #8B877E;
+      --border: #DCD7CC;
+      --border-strong: #C4BEB0;
+      --accent-sage: #5A6B5E;
+      --accent-sage-soft: #EBF0EC;
+      --accent-slate: #5B6B7C;
+      --accent-slate-soft: #ECF0F4;
+      --accent-clay: #8F645B;
+      --accent-highlight: #F1EBDA;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-desk);
+      color: var(--ink-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+    }
+
+    /* Mobile App Frame (Centered on desktop, full width on small phones) */
+    .phone-frame {
+      width: 100%;
+      max-width: 420px;
+      height: 820px;
+      max-height: 92vh;
+      background-color: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    @media (max-width: 460px) {
+      body {
+        padding: 0;
+        background-color: var(--bg-paper);
+      }
+      .phone-frame {
+        max-width: 100%;
+        height: 100vh;
+        max-height: 100vh;
+        border: none;
+        border-radius: 0;
+      }
+      .desk-footer {
+        display: none;
+      }
+    }
+
+    /* Screen Container */
+    .screen {
+      display: none;
+      flex-direction: column;
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      padding: 20px 20px 28px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Scrollbar Styling */
+    .screen::-webkit-scrollbar,
+    .modal-body::-webkit-scrollbar {
+      width: 4px;
+    }
+    .screen::-webkit-scrollbar-thumb,
+    .modal-body::-webkit-scrollbar-thumb {
+      background: var(--border-strong);
+      border-radius: 4px;
+    }
+
+    /* Typography */
+    h1, h2, h3, .serif {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      color: var(--ink-primary);
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    /* Top Navigation Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      min-height: 36px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      padding: 6px 8px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-family: var(--font-sans);
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .icon-btn.bordered {
+      border-color: var(--border);
+      background: var(--bg-card);
+    }
+
+    .icon-btn.active-heart {
+      color: var(--accent-clay);
+      border-color: #DECAC5;
+      background: #FAF3F1;
+    }
+
+    .icon-btn.active-save {
+      color: var(--accent-sage);
+      border-color: #C7D4CA;
+      background: var(--accent-sage-soft);
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 12px 18px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s, border-color 0.15s;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-primary {
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      border-color: var(--ink-primary);
+    }
+
+    .btn-primary:hover {
+      background: #3D3B37;
+    }
+
+    .btn-sage {
+      background: var(--accent-sage);
+      color: #FFFFFF;
+      border-color: var(--accent-sage);
+    }
+
+    .btn-sage:hover {
+      background: #4C5B4F;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      width: auto;
+      border-radius: var(--radius-sm);
+    }
+
+    /* =====================================================================
+       SCREEN 1: START SCREEN
+       ===================================================================== */
+    #screen-start {
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+      padding: 40px 28px 36px;
+    }
+
+    .illustration-slot {
+      width: 100%;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 16px 18px;
+      background: rgba(255, 255, 255, 0.45);
+      margin: 18px 0;
+    }
+
+    .slot-caption {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    .start-title {
+      font-size: 32px;
+      letter-spacing: -0.01em;
+      margin-bottom: 6px;
+    }
+
+    .start-subtitle {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 260px;
+      margin: 0 auto;
+    }
+
+    .disclaimer-pill {
+      font-size: 11px;
+      color: var(--ink-muted);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-card);
+    }
+
+    /* =====================================================================
+       SCREEN 2: CHECK-IN
+       ===================================================================== */
+    .prompt-header {
+      margin-top: 6px;
+      margin-bottom: 18px;
+    }
+
+    .prompt-header h2 {
+      font-size: 26px;
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .prompt-header p {
+      font-size: 14px;
+      color: var(--ink-secondary);
+    }
+
+    .journal-textarea {
+      width: 100%;
+      min-height: 170px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: var(--ink-primary);
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .journal-textarea:focus {
+      border-color: var(--accent-slate);
+    }
+
+    .journal-textarea::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .chip-group-label {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin: 16px 0 8px;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--ink-secondary);
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .chip.active {
+      background: var(--accent-slate-soft);
+      border-color: var(--accent-slate);
+      color: var(--accent-slate);
+      font-weight: 500;
+    }
+
+    .bottom-shortcut {
+      margin-top: auto;
+      padding-top: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =====================================================================
+       SCREEN 3: RECOMMENDED ARTICLES
+       ===================================================================== */
+    .article-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 14px 0 18px;
+    }
+
+    .article-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 15px;
+      transition: border-color 0.15s;
+    }
+
+    .article-card.selected {
+      border-color: var(--accent-sage);
+      background: #FCFDFB;
+    }
+
+    .article-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .tag {
+      font-size: 10.5px;
+      font-weight: 500;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border);
+    }
+
+    .article-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      line-height: 1.3;
+      margin-bottom: 5px;
+      color: var(--ink-primary);
+    }
+
+    .article-teaser {
+      font-size: 13px;
+      color: var(--ink-secondary);
+      margin-bottom: 12px;
+    }
+
+    .article-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid var(--bg-subtle);
+    }
+
+    .choice-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: auto;
+    }
+
+    .clarify-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .clarify-drawer.open {
+      display: flex;
+    }
+
+    /* =====================================================================
+       SCREEN 4: PSYCHOLOGICAL REASONING & ACTIONS
+       ===================================================================== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+
+    .naming-title {
+      font-family: var(--font-serif);
+      font-size: 23px;
+      line-height: 1.2;
+      margin: 4px 0 8px;
+    }
+
+    .explanation-text {
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.6;
+    }
+
+    .study-item {
+      padding: 10px 12px;
+      background: var(--bg-paper);
+      border-left: 2px solid var(--accent-slate);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      margin-top: 10px;
+      font-size: 12.5px;
+      color: var(--ink-secondary);
+    }
+
+    .study-item strong {
+      color: var(--ink-primary);
+      display: block;
+      margin-bottom: 2px;
+      font-weight: 500;
+    }
+
+    /* Demo Stats Widget */
+    .stats-widget {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--accent-slate-soft);
+      border: 1px solid #D1DAE2;
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .stats-copy {
+      font-size: 13px;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .stats-note {
+      font-size: 10.5px;
+      color: var(--ink-muted);
+      margin-top: 3px;
+      display: block;
+    }
+
+    /* Recommended Actions List */
+    .action-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      margin-top: 8px;
+      background: var(--bg-card);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .action-item.highlighted {
+      background: var(--accent-highlight);
+      border-color: #D7C89E;
+    }
+
+    .action-text {
+      font-size: 13px;
+      color: var(--ink-primary);
+      line-height: 1.45;
+    }
+
+    .highlight-btn {
+      flex-shrink: 0;
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-paper);
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .action-item.highlighted .highlight-btn {
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      border-color: var(--ink-primary);
+    }
+
+    /* =====================================================================
+       SCREEN 5: ARCHIVE (ARTICLES | MEMORIES)
+       ===================================================================== */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-subtle);
+      padding: 3px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--ink-primary);
+      border: 1px solid var(--border);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 12px;
+    }
+
+    .note-box {
+      display: none;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .note-box.open {
+      display: block;
+    }
+
+    .note-input {
+      width: 100%;
+      min-height: 64px;
+      padding: 8px 10px;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--bg-paper);
+      color: var(--ink-primary);
+      resize: vertical;
+      outline: none;
+      margin-bottom: 6px;
+    }
+
+    .memory-entry {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+
+    .highlight-chip-card {
+      background: var(--accent-highlight);
+      border: 1px solid #DFD2AC;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 12.5px;
+      color: var(--ink-primary);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      color: var(--ink-muted);
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    /* =====================================================================
+       MODAL POP-UP & TOAST
+       ===================================================================== */
+    .modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(43, 42, 39, 0.35);
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 40;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 82%;
+      background: var(--bg-paper);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+    }
+
+    .modal-body {
+      padding: 16px;
+      overflow-y: auto;
+      font-size: 13.5px;
+      color: var(--ink-secondary);
+      line-height: 1.65;
+    }
+
+    .toast {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink-primary);
+      color: var(--bg-paper);
+      font-size: 12.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 60;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Subtle Case Study Footer Outside Phone Frame */
+    .desk-footer {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .desk-footer button {
+      background: none;
+      border: none;
+      color: var(--ink-secondary);
+      text-decoration: underline;
+      cursor: pointer;
+      font-size: 11.5px;
+      font-family: var(--font-sans);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="phone-frame" aria-label="Self Archive Mobile Prototype">
+
+    <!-- =================================================================
+         SCREEN 1: START SCREEN
+         ================================================================= -->
+    <section id="screen-start" class="screen active">
+      <div class="disclaimer-pill">Educational reflection tool · not medical advice</div>
+
+      <div style="width: 100%;">
+        <h1 class="start-title">Self Archive</h1>
+        <p class="start-subtitle">A quiet place to put words to how today felt, backed by psychology research.</p>
+
+        <!-- Hand-drawn wireframe illustration placeholder slot -->
+        <div class="illustration-slot" role="img" aria-label="Minimal wireframe illustration slot">
+          <svg width="160" height="130" viewBox="0 0 160 130" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin: 0 auto; display: block;">
+            <!-- Subtle sketched rain lines -->
+            <line x1="36" y1="38" x2="31" y2="54" stroke="#8B877E" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <line x1="56" y1="42" x2="52" y2="56" stroke="#8B877E" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <line x1="108" y1="40" x2="104" y2="54" stroke="#8B877E" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <line x1="126" y1="36" x2="122" y2="52" stroke="#8B877E" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="2 3"/>
+            <!-- Minimal cloud outline -->
+            <path d="M44 34C38 34 34 30 34 25C34 20 38 16 43 16C45 10 51 6 58 6C66 6 72 11 74 18C79 18 83 22 83 26.5C83 31 79 34 74 34H44Z" stroke="#5C5952" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M98 30C94 30 91 27 91 23.5C91 20 94 17 97.5 17C99 13 103 10 108 10C114 10 118 14 119 19C123 19 126 21.5 126 25C126 28 123 30 119 30H98Z" stroke="#8B877E" stroke-width="1.2" stroke-linejoin="round"/>
+            <!-- Sun / focal circle matching wireframe -->
+            <circle cx="80" cy="76" r="24" stroke="#2B2A27" stroke-width="1.5"/>
+            <circle cx="80" cy="76" r="28" stroke="#C4BEB0" stroke-width="1" stroke-dasharray="3 4"/>
+            <!-- Ground & small tree/book motif -->
+            <line x1="22" y1="112" x2="138" y2="112" stroke="#C4BEB0" stroke-width="1.2" stroke-linecap="round"/>
+            <path d="M42 112V92M42 98L34 90M42 96L50 88" stroke="#5A6B5E" stroke-width="1.3" stroke-linecap="round"/>
+            <path d="M112 106L122 103L132 106V112L122 109L112 112V106Z" stroke="#5B6B7C" stroke-width="1.2" stroke-linejoin="round"/>
+          </svg>
+          <p class="slot-caption">(illustration slot — swap with hand-drawn asset)</p>
+        </div>
+      </div>
+
+      <div style="width: 100%; display: flex; flex-direction: column; gap: 10px;">
+        <button class="btn btn-primary" onclick="goTo('screen-checkin')">Enter</button>
+        <button class="btn" onclick="openArchive('articles')">Open Saved Archive</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 2: WRITE TODAY'S FEELING
+         ================================================================= -->
+    <section id="screen-checkin" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" onclick="goTo('screen-start')" aria-label="Back to Start">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          Back
+        </button>
+        <button class="icon-btn bordered" onclick="openArchive('memories')" aria-label="Open History">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          History
+        </button>
+      </div>
+
+      <div class="prompt-header">
+        <div class="eyebrow" style="margin-bottom: 6px;">Step 1 · Daily Check-in</div>
+        <h2>So, how was your day?</h2>
+        <p>I will help you understand.</p>
+      </div>
+
+      <textarea
+        id="feeling-input"
+        class="journal-textarea"
+        placeholder="Write briefly about how you feel right now—even if it's vague, heavy, or hard to name..."
+      ></textarea>
+
+      <div class="chip-group-label">Or tap a sample scenario to test the flow:</div>
+      <div class="chip-row" id="sample-chips">
+        <button class="chip" onclick="useSampleChip(this, 'I just got home from school and feel weirdly heavy and numb. I opened my phone out of habit and scrolled for an hour, now I feel even more drained.')">Heavy &amp; numb after school</button>
+        <button class="chip" onclick="useSampleChip(this, 'I have homework to do and know it is simple, but I feel completely stuck and overwhelmed. I cannot start working and my mind feels cluttered.')">Stuck &amp; can't start homework</button>
+        <button class="chip" onclick="useSampleChip(this, 'My mind is racing late at night. I barely slept last night and today I keep criticizing myself over tiny things.')">Mind racing late at night</button>
+        <button class="chip" onclick="useSampleChip(this, 'I feel constantly on edge like someone is judging me or I am about to make a mistake. My inner critic is so loud today.')">Constantly on edge</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="submitCheckIn()">Done</button>
+
+      <div class="bottom-shortcut">
+        <span style="font-size: 11.5px; color: var(--ink-muted);">Uses local keyword matching · private</span>
+        <button class="icon-btn" onclick="openArchive('articles')" style="font-size: 12px;">View Saved</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 3: RECOMMENDED ARTICLE LIST
+         ================================================================= -->
+    <section id="screen-articles" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" onclick="goTo('screen-checkin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          Edit note
+        </button>
+        <button class="icon-btn bordered" onclick="openArchive('articles')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          Archive
+        </button>
+      </div>
+
+      <div class="eyebrow" style="margin-bottom: 4px;">Step 2 · Matched Reading</div>
+      <h2 style="font-size: 23px; line-height: 1.25;">Here are a few articles I found for you.</h2>
+      <p style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Tap <strong>+</strong> to read quickly, or select the card that fits best.</p>
+
+      <div class="article-list" id="matched-articles-list"></div>
+
+      <div class="choice-box">
+        <button class="btn btn-sage" onclick="openSelectedDetail()">This is me</button>
+        <button class="btn" onclick="toggleClarifyDrawer()">I want to add more / clear this concept</button>
+
+        <div class="clarify-drawer" id="clarify-drawer">
+          <textarea
+            id="clarify-input"
+            class="note-input"
+            placeholder="Add another detail (e.g., sleep, phone scrolling, fear of messing up, school stress)..."
+          ></textarea>
+          <button class="btn btn-primary btn-sm" style="width: 100%;" onclick="reMatchWithClarification()">Update matches</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 4: PSYCHOLOGICAL REASONING & ACTIONS
+         ================================================================= -->
+    <section id="screen-detail" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" onclick="goTo('screen-articles')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          Articles
+        </button>
+        <button class="icon-btn bordered" onclick="openArchive('memories')">Memories</button>
+      </div>
+
+      <div class="eyebrow" style="margin-bottom: 4px;">Step 3 · Psychological Reasoning</div>
+      <h2 style="font-size: 21px; margin-bottom: 12px;">Your responses lead to...</h2>
+
+      <div id="detail-content"></div>
+
+      <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 8px;">
+        <button class="btn btn-primary" onclick="saveCurrentInteraction()">Save to Journal</button>
+        <button class="btn" onclick="openArchive('memories')">View History &amp; Highlights</button>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         SCREEN 5: ARCHIVE (ARTICLES | MEMORIES)
+         ================================================================= -->
+    <section id="screen-archive" class="screen">
+      <div class="top-bar">
+        <button class="icon-btn" onclick="goTo('screen-checkin')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          New Check-in
+        </button>
+        <span class="eyebrow">Archive</span>
+      </div>
+
+      <h2 style="font-size: 25px; margin-bottom: 12px;">Your Self Archive</h2>
+
+      <div class="tabs" role="tablist">
+        <button class="tab-btn active" id="tab-btn-articles" onclick="switchArchiveTab('articles')">Articles</button>
+        <button class="tab-btn" id="tab-btn-memories" onclick="switchArchiveTab('memories')">Memories</button>
+      </div>
+
+      <!-- ARTICLES TAB -->
+      <div id="archive-articles-panel">
+        <div class="filter-row" id="topic-filters"></div>
+        <div id="archive-articles-list"></div>
+      </div>
+
+      <!-- MEMORIES TAB -->
+      <div id="archive-memories-panel" style="display: none;">
+        <div class="eyebrow" style="margin: 4px 0 8px;">Saved Interactions</div>
+        <div id="archive-interactions-list"></div>
+
+        <div class="eyebrow" style="margin: 18px 0 8px;">Highlights</div>
+        <div id="archive-highlights-list"></div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         ARTICLE DETAIL MODAL POP-UP (+)
+         ================================================================= -->
+    <div class="modal-backdrop" id="article-modal" onclick="closeModalOnBackdrop(event)">
+      <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-header">
+          <div>
+            <div class="eyebrow" id="modal-tag">Topic</div>
+            <h3 id="modal-title" style="font-size: 18px; margin-top: 2px;">Article Title</h3>
+          </div>
+          <button class="icon-btn" onclick="closeModal()" aria-label="Close popup">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="modal-body" id="modal-body"></div>
+      </div>
+    </div>
+
+    <!-- Confirmation Toast -->
+    <div class="toast" id="toast">Saved</div>
+  </main>
+
+  <!-- Subtle Case Study Info Outside Phone Frame -->
+  <footer class="desk-footer">
+    <span>Self Archive · UX Research Prototype (deterministic matching, localStorage)</span>
+    <button onclick="resetDemoData()">Reset demo data</button>
+  </footer>
+
+  <script>
+    /* =====================================================================
+       1. KNOWLEDGE BASE (Pre-loaded Core Psychology Topics)
+       Transparent, rule-based keywords so anyone inspecting the code can
+       see exactly how check-ins map to articles & psychological reasoning.
+       ===================================================================== */
+    const ARTICLES_DB = [
+      {
+        id: 'cognitive-hypervigilance',
+        topic: 'Hypervigilance',
+        tag: 'Cognitive Hypervigilance',
+        title: 'Why your inner critic feels stuck on high alert',
+        readTime: '2 min read',
+        teaser: 'When your brain scans constantly for mistakes or judgment, even ordinary days feel exhausting.',
+        keywords: ['edge', 'judge', 'judging', 'mistake', 'critic', 'criticism', 'criticizing', 'alert', 'anxious', 'tension', 'tense', 'nervous', 'overthinking', 'wrong', 'perfection', 'worry'],
+        popupBody: `
+          <p style="margin-bottom: 10px;">Cognitive hypervigilance happens when your mind stays in threat-scanning mode long after a stressful moment has passed. For students juggling grades, social expectations, and constant feedback, it often sounds like an unusually loud inner critic.</p>
+          <p style="margin-bottom: 10px;">Rather than meaning something is "wrong" with you, it is an overworked protection habit: your brain tries to spot embarrassment or failure early so it can prevent it.</p>
+          <p><strong>What helps most:</strong> Shifting from fighting the thought to noticing your nervous system state first.</p>
+        `,
+        reasoning: 'Your description points to a brain that is spending extra energy scanning for small mistakes or social judgment. That background tension drains focus and makes rest feel less restful.',
+        studies: [
+          {
+            title: 'Threat-Monitoring & Attentional Fatigue',
+            note: 'Research on attentional bias shows that sustained self-monitoring narrows working memory, leaving less cognitive capacity for creative or relaxed thinking.'
+          },
+          {
+            title: 'Self-Criticism vs. Threat Response',
+            note: 'Psychologists note that harsh inner dialogue activates the same sympathetic stress pathways as external criticism.'
+          }
+        ],
+        demoStat: {
+          percent: 31,
+          label: 'of 13–18 yo students report frequent self-monitoring or inner-critic fatigue.'
+        },
+        actions: [
+          'Name the inner voice as a habit: "My brain is trying to protect me, not predict the future."',
+          'Lower the physical alert signal with 4 slow exhales (longer exhale than inhale).',
+          'Write down one "good enough" standard for the task in front of you today.'
+        ]
+      },
+      {
+        id: 'digital-stress',
+        topic: 'Digital Stress',
+        tag: 'Digital Stress',
+        title: 'The 4 PM scroll trap and post-school numbness',
+        readTime: '2 min read',
+        teaser: 'Why opening short-form apps to unwind often leaves you feeling heavier instead of rested.',
+        keywords: ['phone', 'scroll', 'scrolling', 'notification', 'app', 'social', 'media', 'numb', 'empty', 'emptiness', 'drained', 'screen', 'sns', 'compare', 'comparison', 'tiktok', 'instagram'],
+        popupBody: `
+          <p style="margin-bottom: 10px;">After a full day at school, your brain is low on self-regulation energy. Short-form feeds offer fast novelty, which feels like a break—but rapid context-switching keeps your attention fragmented.</p>
+          <p style="margin-bottom: 10px;">That is why you can spend an hour scrolling without feeling truly restored. Psychologists often call this combination of overload and muted energy <em>digital stress</em>.</p>
+          <p><strong>What helps most:</strong> Inserting a tiny, quiet 3-minute buffer between getting home and opening any feed.</p>
+        `,
+        reasoning: 'Your check-in reflects rapid stimulation meeting low energy. When your attention jumps between notifications and short clips, your mind stays passively busy without actually recovering.',
+        studies: [
+          {
+            title: 'Attentional Switching & Mental Fatigue',
+            note: 'Studies on media multitasking link frequent notification checks and rapid feed scrolling to higher perceived stress and lower task satisfaction.'
+          },
+          {
+            title: 'Passive Recovery vs. Active Rest',
+            note: 'Neuroscience research suggests low-stimulation breaks (quiet sitting, walking, stretching) restore executive focus far better than screen-based breaks.'
+          }
+        ],
+        demoStat: {
+          percent: 42,
+          label: 'of high school students say phone scrolling leaves them more drained after school.'
+        },
+        actions: [
+          'Take a 5-minute low-stimulation transition right after getting home (water, stretch, window light).',
+          'Mute non-human notifications for one hour while resetting after school.',
+          'Swap the first scroll impulse with writing one sentence about what you actually feel.'
+        ]
+      },
+      {
+        id: 'circadian-disruption',
+        topic: 'Circadian',
+        tag: 'Circadian Disruption',
+        title: 'When late nights turn small worries heavy',
+        readTime: '2 min read',
+        teaser: 'How shifted sleep rhythms amplify emotional reactivity and make the inner critic louder.',
+        keywords: ['sleep', 'slept', 'tired', 'exhausted', 'night', 'late', 'racing', 'awake', 'insomnia', 'bed', 'morning', 'groggy', 'heavy', 'fatigue', 'clock'],
+        popupBody: `
+          <p style="margin-bottom: 10px;">During the teen years, the body's internal clock (circadian rhythm) naturally shifts later—while school start times stay early. That mismatch creates ongoing sleep debt.</p>
+          <p style="margin-bottom: 10px;">Even one or two short nights reduce how smoothly the prefrontal cortex calms down emotional alarms, so vague heaviness or self-doubt hits much harder the next day.</p>
+          <p><strong>What helps most:</strong> Protecting morning light cues and giving your mind a quiet wind-down ramp.</p>
+        `,
+        reasoning: 'Your response connects closely to circadian disruption and sleep debt. When your body clock is out of sync, your brain becomes more reactive to small stressors and slower to shake off heavy feelings.',
+        studies: [
+          {
+            title: 'Prefrontal-Amygdala Regulation & Sleep',
+            note: 'Sleep research shows that sleep restriction temporarily weakens the brain’s emotional braking system, amplifying negative interpretations.'
+          },
+          {
+            title: 'Adolescent Circadian Phase Shift',
+            note: 'Developmental sleep studies show teenagers naturally release melatonin later at night, making late-night racing thoughts especially common.'
+          }
+        ],
+        demoStat: {
+          percent: 38,
+          label: 'of 13–18 yo students experience weekly mood heaviness tied to sleep shifts.'
+        },
+        actions: [
+          'Get 5–10 minutes of natural daylight within an hour of waking to anchor your body clock.',
+          'Do a 2-minute "brain dump" on paper before bed so racing thoughts have a place to sit.',
+          'Remind yourself on low-sleep days: "My mood is louder today because I am tired, not because everything is wrong."'
+        ]
+      },
+      {
+        id: 'task-paralysis',
+        topic: 'Overwhelm',
+        tag: 'Overwhelm & Task Paralysis',
+        title: 'Why starting "simple" work can feel impossible',
+        readTime: '2 min read',
+        teaser: 'Task paralysis is usually an emotion-regulation freeze—not laziness or a lack of willpower.',
+        keywords: ['stuck', 'homework', 'start', 'work', 'working', 'focus', 'overwhelm', 'overwhelmed', 'busy', 'clutter', 'cluttered', 'procrastinate', 'procrastination', 'freeze', 'cannot', "can't", 'basic', 'school'],
+        popupBody: `
+          <p style="margin-bottom: 10px;">Knowing a task is "basic" and still being unable to begin is one of the most frustrating student loops. Usually, the stall is not about the difficulty of the work itself.</p>
+          <p style="margin-bottom: 10px;">It happens when your mind feels overwhelmed by too many open loops at once, triggering a quiet freeze response to avoid discomfort or judgment.</p>
+          <p><strong>What helps most:</strong> Shrinking the first step until it feels almost laughably small.</p>
+        `,
+        reasoning: 'Your note points to task paralysis fueled by mental overload. When every unfinished task feels urgent at the same time, the brain protects itself by freezing instead of picking one step.',
+        studies: [
+          {
+            title: 'Emotional Regulation & Procrastination',
+            note: 'Behavioral research frames procrastination less as poor time management and more as short-term mood repair from overwhelm or self-doubt.'
+          },
+          {
+            title: 'Activation Energy & Micro-Steps',
+            note: 'Goal-setting studies show that defining a concrete 2-minute starting action sharply reduces avoidance.'
+          }
+        ],
+        demoStat: {
+          percent: 28,
+          label: 'of students in peer surveys struggle most with starting basic tasks when stressed.'
+        },
+        actions: [
+          'Pick just the first 2-minute physical step (open the document, write the title—nothing more).',
+          'Write down the 3 loudest tasks in your head, then circle only one to touch today.',
+          'Give yourself permission to stop after 10 minutes—starting is the hardest part.'
+        ]
+      }
+    ];
+
+    /* =====================================================================
+       2. STATE & LOCALSTORAGE PERSISTENCE
+       ===================================================================== */
+    const STORAGE_KEY = 'self_archive_prototype_v1';
+
+    let state = {
+      likedIds: [],
+      savedIds: ['digital-stress'], // pre-seed 1 item so Archive isn't completely blank on first click
+      notes: {}, // { articleId: "personal reflection text" }
+      highlights: [
+        {
+          id: 'seed-h1',
+          text: 'Take a 5-minute low-stimulation transition right after getting home.',
+          source: 'Digital Stress'
+        }
+      ],
+      memories: [
+        {
+          id: 'seed-m1',
+          date: 'Sample entry',
+          input: 'Came home around 4pm feeling a vague heaviness and scrolled without looking for anything.',
+          articleId: 'digital-stress',
+          naming: 'Digital Stress'
+        }
+      ]
+    };
+
+    // Ephemeral UI state
+    let currentInputText = '';
+    let matchedArticles = [];
+    let selectedArticleId = 'digital-stress';
+    let currentTopicFilter = 'All';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Could not load localStorage state', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Could not save localStorage state', e);
+      }
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    /* =====================================================================
+       3. NAVIGATION & HELPERS
+       ===================================================================== */
+    function goTo(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+        target.scrollTop = 0;
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2100);
+    }
+
+    function openArchive(tab) {
+      switchArchiveTab(tab || 'articles');
+      goTo('screen-archive');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /* =====================================================================
+       4. SCREEN 2: CHECK-IN & DETERMINISTIC MATCHER
+       ===================================================================== */
+    function useSampleChip(btn, text) {
+      document.querySelectorAll('#sample-chips .chip').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('feeling-input').value = text;
+    }
+
+    function matchArticles(text) {
+      const lower = text.toLowerCase();
+      const scored = ARTICLES_DB.map(article => {
+        let score = 0;
+        article.keywords.forEach(kw => {
+          if (lower.includes(kw)) score += 1;
+        });
+        return { article, score };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      // Always return top 3 articles so the wireframe carousel feels full
+      const top = scored.slice(0, 3).map(s => s.article);
+      return top;
+    }
+
+    function submitCheckIn() {
+      const input = document.getElementById('feeling-input').value.trim();
+      currentInputText = input || 'Feeling a vague heaviness after school and not quite sure why.';
+      matchedArticles = matchArticles(currentInputText);
+      selectedArticleId = matchedArticles[0].id;
+      document.getElementById('clarify-drawer').classList.remove('open');
+      renderMatchedArticles();
+      goTo('screen-articles');
+    }
+
+    /* =====================================================================
+       5. SCREEN 3: MATCHED ARTICLE LIST
+       ===================================================================== */
+    function renderMatchedArticles() {
+      const list = document.getElementById('matched-articles-list');
+      list.innerHTML = matchedArticles.map(art => {
+        const isLiked = state.likedIds.includes(art.id);
+        const isSaved = state.savedIds.includes(art.id);
+        const isSelected = selectedArticleId === art.id;
+        return `
+          <article class="article-card ${isSelected ? 'selected' : ''}" onclick="selectArticle('${art.id}')">
+            <div class="article-meta">
+              <span class="tag">${art.topic}</span>
+              <span>${art.readTime}</span>
+            </div>
+            <div class="article-title">${art.title}</div>
+            <p class="article-teaser">${art.teaser}</p>
+            <div class="article-actions" onclick="event.stopPropagation()">
+              <button class="icon-btn bordered ${isLiked ? 'active-heart' : ''}" onclick="toggleLike('${art.id}')" title="Relate to">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                ${isLiked ? 'Related' : 'Relate'}
+              </button>
+              <button class="icon-btn bordered ${isSaved ? 'active-save' : ''}" onclick="toggleSave('${art.id}')" title="Save to Archive">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="${isSaved ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                ${isSaved ? 'Saved' : 'Save'}
+              </button>
+              <button class="icon-btn bordered" style="margin-left: auto;" onclick="openArticleModal('${art.id}')" title="Read detail">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Read
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function selectArticle(id) {
+      selectedArticleId = id;
+      renderMatchedArticles();
+    }
+
+    function toggleLike(id) {
+      if (state.likedIds.includes(id)) {
+        state.likedIds = state.likedIds.filter(x => x !== id);
+      } else {
+        state.likedIds.push(id);
+        showToast('Marked as relatable');
+      }
+      saveState();
+      renderMatchedArticles();
+    }
+
+    function toggleSave(id) {
+      if (state.savedIds.includes(id)) {
+        state.savedIds = state.savedIds.filter(x => x !== id);
+        showToast('Removed from Archive');
+      } else {
+        state.savedIds.push(id);
+        showToast('Saved to Archive');
+      }
+      saveState();
+      renderMatchedArticles();
+    }
+
+    function toggleClarifyDrawer() {
+      document.getElementById('clarify-drawer').classList.toggle('open');
+    }
+
+    function reMatchWithClarification() {
+      const extra = document.getElementById('clarify-input').value.trim();
+      if (!extra) return;
+      currentInputText = currentInputText + ' ' + extra;
+      document.getElementById('clarify-input').value = '';
+      matchedArticles = matchArticles(currentInputText);
+      selectedArticleId = matchedArticles[0].id;
+      document.getElementById('clarify-drawer').classList.remove('open');
+      renderMatchedArticles();
+      showToast('Matches updated');
+    }
+
+    function openSelectedDetail() {
+      renderDetailScreen(selectedArticleId);
+      goTo('screen-detail');
+    }
+
+    /* =====================================================================
+       6. SCREEN 4: PSYCHOLOGICAL REASONING & ACTIONS
+       ===================================================================== */
+    function renderDetailScreen(articleId) {
+      const art = ARTICLES_DB.find(a => a.id === articleId) || ARTICLES_DB[0];
+      selectedArticleId = art.id;
+
+      // SVG Donut Chart Calculation (radius = 22, circumference = ~138.23)
+      const r = 22;
+      const c = 2 * Math.PI * r;
+      const dash = (art.demoStat.percent / 100) * c;
+
+      const actionsHtml = art.actions.map((act, idx) => {
+        const isHighlighted = state.highlights.some(h => h.text === act);
+        return `
+          <div class="action-item ${isHighlighted ? 'highlighted' : ''}" id="action-row-${idx}">
+            <div class="action-text">${act}</div>
+            <button class="highlight-btn" onclick="toggleHighlight('${art.id}', ${idx})">
+              ${isHighlighted ? 'Remembered' : 'Highlight'}
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('detail-content').innerHTML = `
+        <div class="card">
+          <span class="tag">${art.topic}</span>
+          <div class="naming-title">${art.tag}</div>
+          <p class="explanation-text">${art.reasoning}</p>
+        </div>
+
+        <div class="stats-widget">
+          <svg width="58" height="58" viewBox="0 0 58 58" style="flex-shrink: 0;">
+            <circle cx="29" cy="29" r="${r}" fill="none" stroke="#D1DAE2" stroke-width="7"/>
+            <circle cx="29" cy="29" r="${r}" fill="none" stroke="#5B6B7C" stroke-width="7"
+              stroke-dasharray="${dash.toFixed(1)} ${c.toFixed(1)}"
+              transform="rotate(-90 29 29)" stroke-linecap="butt"/>
+            <text x="29" y="33" text-anchor="middle" font-size="11.5" font-weight="600" fill="#2B2A27">${art.demoStat.percent}%</text>
+          </svg>
+          <div class="stats-copy">
+            <strong>~${art.demoStat.percent}%</strong> ${art.demoStat.label}
+            <span class="stats-note">Sample placeholder data for prototype</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Supporting Studies</div>
+          ${art.studies.map(s => `
+            <div class="study-item">
+              <strong>${s.title}</strong>
+              ${s.note}
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="card">
+          <div class="eyebrow">Actions &amp; Mindset Shifts</div>
+          <p style="font-size: 12px; color: var(--ink-muted); margin-top: 2px;">Highlight any line to keep it in your Memories tab.</p>
+          ${actionsHtml}
+        </div>
+      `;
+    }
+
+    function toggleHighlight(articleId, actionIdx) {
+      const art = ARTICLES_DB.find(a => a.id === articleId);
+      if (!art) return;
+      const text = art.actions[actionIdx];
+      const existingIdx = state.highlights.findIndex(h => h.text === text);
+
+      if (existingIdx >= 0) {
+        state.highlights.splice(existingIdx, 1);
+        showToast('Highlight removed');
+      } else {
+        state.highlights.unshift({
+          id: 'h-' + Date.now(),
+          text,
+          source: art.tag
+        });
+        showToast('Added to Highlights');
+      }
+      saveState();
+      renderDetailScreen(articleId);
+    }
+
+    function saveCurrentInteraction() {
+      const art = ARTICLES_DB.find(a => a.id === selectedArticleId) || ARTICLES_DB[0];
+      const today = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      state.memories.unshift({
+        id: 'm-' + Date.now(),
+        date: today,
+        input: currentInputText || 'Daily reflection check-in.',
+        articleId: art.id,
+        naming: art.tag
+      });
+      if (!state.savedIds.includes(art.id)) {
+        state.savedIds.push(art.id);
+      }
+      saveState();
+      showToast('Saved to your Journal');
+    }
+
+    /* =====================================================================
+       7. SCREEN 5: ARCHIVE (ARTICLES & MEMORIES)
+       ===================================================================== */
+    function switchArchiveTab(tab) {
+      const isArticles = tab === 'articles';
+      document.getElementById('tab-btn-articles').classList.toggle('active', isArticles);
+      document.getElementById('tab-btn-memories').classList.toggle('active', !isArticles);
+      document.getElementById('archive-articles-panel').style.display = isArticles ? 'block' : 'none';
+      document.getElementById('archive-memories-panel').style.display = isArticles ? 'none' : 'block';
+
+      if (isArticles) {
+        renderArchiveArticles();
+      } else {
+        renderArchiveMemories();
+      }
+    }
+
+    function setTopicFilter(topic) {
+      currentTopicFilter = topic;
+      renderArchiveArticles();
+    }
+
+    function renderArchiveArticles() {
+      const topics = ['All', 'Digital Stress', 'Circadian', 'Hypervigilance', 'Overwhelm'];
+      document.getElementById('topic-filters').innerHTML = topics.map(t => `
+        <button class="chip ${currentTopicFilter === t ? 'active' : ''}" onclick="setTopicFilter('${t}')" style="white-space: nowrap;">${t}</button>
+      `).join('');
+
+      const combinedIds = Array.from(new Set([...state.savedIds, ...state.likedIds]));
+      const items = ARTICLES_DB.filter(a => {
+        const matchesSaved = combinedIds.includes(a.id);
+        const matchesTopic = currentTopicFilter === 'All' || a.topic === currentTopicFilter;
+        return matchesSaved && matchesTopic;
+      });
+
+      const listEl = document.getElementById('archive-articles-list');
+      if (items.length === 0) {
+        listEl.innerHTML = `<div class="empty-state">No saved articles in this topic yet.<br/>Bookmark or relate to an article after a check-in.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = items.map(art => {
+        const noteVal = state.notes[art.id] || '';
+        return `
+          <div class="article-card" style="margin-bottom: 10px;">
+            <div class="article-meta">
+              <span class="tag">${art.topic}</span>
+              <span>${art.readTime}</span>
+            </div>
+            <div class="article-title">${art.title}</div>
+            <p class="article-teaser" style="margin-bottom: 10px;">${art.teaser}</p>
+            <div class="article-actions">
+              <button class="icon-btn bordered" onclick="toggleNoteBox('${art.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>
+                Notes
+              </button>
+              <button class="icon-btn bordered" style="margin-left: auto;" onclick="openArticleModal('${art.id}')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                Detail
+              </button>
+            </div>
+            <div class="note-box" id="note-box-${art.id}">
+              <textarea class="note-input" id="note-input-${art.id}" placeholder="Write a personal reflection or your own example...">${escapeHtml(noteVal)}</textarea>
+              <button class="btn btn-primary btn-sm" onclick="saveReflectionNote('${art.id}')">Save note</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleNoteBox(articleId) {
+      const box = document.getElementById('note-box-' + articleId);
+      if (box) box.classList.toggle('open');
+    }
+
+    function saveReflectionNote(articleId) {
+      const val = document.getElementById('note-input-' + articleId).value;
+      state.notes[articleId] = val;
+      saveState();
+      showToast('Reflection note saved');
+    }
+
+    function renderArchiveMemories() {
+      const interEl = document.getElementById('archive-interactions-list');
+      if (state.memories.length === 0) {
+        interEl.innerHTML = `<div class="empty-state">No saved interactions yet.</div>`;
+      } else {
+        interEl.innerHTML = state.memories.map(m => `
+          <div class="memory-entry">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <span class="tag">${m.naming}</span>
+              <span style="font-size: 11px; color: var(--ink-muted);">${m.date}</span>
+            </div>
+            <p style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5;">"${escapeHtml(m.input)}"</p>
+          </div>
+        `).join('');
+      }
+
+      const hiEl = document.getElementById('archive-highlights-list');
+      if (state.highlights.length === 0) {
+        hiEl.innerHTML = `<div class="empty-state">No highlighted phrases yet.<br/>Tap "Highlight" on any action step in Screen 4.</div>`;
+      } else {
+        hiEl.innerHTML = state.highlights.map(h => `
+          <div class="highlight-chip-card">
+            <div>
+              <div style="margin-bottom: 3px;">${escapeHtml(h.text)}</div>
+              <span style="font-size: 10.5px; color: var(--ink-muted);">${h.source}</span>
+            </div>
+            <button class="icon-btn" style="padding: 2px 6px; font-size: 11px;" onclick="removeHighlight('${h.id}')" title="Remove">&times;</button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function removeHighlight(id) {
+      state.highlights = state.highlights.filter(h => h.id !== id);
+      saveState();
+      renderArchiveMemories();
+    }
+
+    /* =====================================================================
+       8. MODAL POP-UP (+)
+       ===================================================================== */
+    function openArticleModal(articleId) {
+      const art = ARTICLES_DB.find(a => a.id === articleId);
+      if (!art) return;
+      document.getElementById('modal-tag').textContent = art.topic + ' · ' + art.readTime;
+      document.getElementById('modal-title').textContent = art.title;
+      document.getElementById('modal-body').innerHTML = `
+        ${art.popupBody}
+        <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px;">
+          <button class="btn btn-sage btn-sm" style="flex: 1;" onclick="closeModal(); renderDetailScreen('${art.id}'); goTo('screen-detail');">See reasoning &amp; actions</button>
+        </div>
+      `;
+      document.getElementById('article-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('article-modal').classList.remove('open');
+    }
+
+    function closeModalOnBackdrop(e) {
+      if (e.target.id === 'article-modal') closeModal();
+    }
+
+    // Boot
+    loadState();
+  </script>
+</body>
+</html>
