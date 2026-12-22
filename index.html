@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Self Archive — Interactive Prototype</title>
+  <title>Self Archive: Interactive Prototype</title>
   <link
     rel="icon"
     type="image/svg+xml"
@@ -29,7 +29,7 @@
 
       <div style="width: 100%;">
         <h1 class="start-title">Self Archive</h1>
-        <p class="start-subtitle">A quiet place to put words to how today felt, backed by psychology research.</p>
+        <p class="start-subtitle">Write down how today felt and see which psychology concepts match.</p>
 
         <!-- Hand-drawn wireframe illustration placeholder slot -->
         <div class="illustration-slot" role="img" aria-label="Minimal wireframe illustration slot">
@@ -50,7 +50,7 @@
             <path d="M42 112V92M42 98L34 90M42 96L50 88" stroke="#5A6B5E" stroke-width="1.3" stroke-linecap="round"/>
             <path d="M112 106L122 103L132 106V112L122 109L112 112V106Z" stroke="#5B6B7C" stroke-width="1.2" stroke-linejoin="round"/>
           </svg>
-          <p class="slot-caption">(illustration slot — swap with hand-drawn asset)</p>
+          <p class="slot-caption">(illustration slot: swap with hand-drawn asset)</p>
         </div>
       </div>
 
@@ -78,13 +78,13 @@
       <div class="prompt-header">
         <div class="eyebrow" style="margin-bottom: 6px;">Step 1 · Daily Check-in</div>
         <h2>So, how was your day?</h2>
-        <p>I will help you understand.</p>
+        <p>Write a few lines to see what might fit.</p>
       </div>
 
       <textarea
         id="feeling-input"
         class="journal-textarea"
-        placeholder="Write briefly about how you feel right now—even if it's vague, heavy, or hard to name..."
+        placeholder="Write a few words about how you feel right now, even if it's vague or hard to name..."
       ></textarea>
 
       <div class="chip-group-label">Or tap a sample scenario to test the flow:</div>
@@ -98,7 +98,7 @@
       <button class="btn btn-primary" onclick="submitCheckIn()">Done</button>
 
       <div class="bottom-shortcut">
-        <span style="font-size: 11.5px; color: var(--ink-muted);">Uses local keyword matching · private</span>
+        <span style="font-size: 12px; color: var(--ink-muted);">Uses local keyword matching · private</span>
         <button class="icon-btn" onclick="openArchive('articles')" style="font-size: 12px;">View Saved</button>
       </div>
     </section>
@@ -119,14 +119,14 @@
       </div>
 
       <div class="eyebrow" style="margin-bottom: 4px;">Step 2 · Matched Reading</div>
-      <h2 style="font-size: 23px; line-height: 1.25;">Here are a few articles I found for you.</h2>
-      <p style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Tap <strong>+</strong> to read quickly, or select the card that fits best.</p>
+      <h2 style="font-size: 23px; line-height: 1.25;">Here are a few articles that matched.</h2>
+      <p style="font-size: 13px; color: var(--ink-secondary); margin-top: 4px;">Tap <strong>Read</strong> to skim the summary, or pick the card that fits best.</p>
 
       <div class="article-list" id="matched-articles-list"></div>
 
       <div class="choice-box">
         <button class="btn btn-sage" onclick="openSelectedDetail()">This is me</button>
-        <button class="btn" onclick="toggleClarifyDrawer()">I want to add more / clear this concept</button>
+        <button class="btn" onclick="toggleClarifyDrawer()">I want to add more detail</button>
 
         <div class="clarify-drawer" id="clarify-drawer">
           <textarea
@@ -152,7 +152,7 @@
       </div>
 
       <div class="eyebrow" style="margin-bottom: 4px;">Step 3 · Psychological Reasoning</div>
-      <h2 style="font-size: 21px; margin-bottom: 12px;">Your responses lead to...</h2>
+      <h2 style="font-size: 21px; margin-bottom: 12px;">Closest match</h2>
 
       <div id="detail-content"></div>
 

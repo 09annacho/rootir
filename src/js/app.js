@@ -13,7 +13,7 @@ let state = {
   highlights: [
     {
       id: 'seed-h1',
-      text: 'Take a 5-minute low-stimulation transition right after getting home.',
+      text: 'Take 5 quiet minutes right after getting home (water, a stretch, looking out a window).',
       source: 'Digital Stress'
     }
   ],
@@ -120,7 +120,7 @@ function renderMatchedArticles() {
         <div class="article-title">${art.title}</div>
         <p class="article-teaser">${art.teaser}</p>
         <div class="article-actions" onclick="event.stopPropagation()">
-          <button class="icon-btn bordered ${isLiked ? 'active-heart' : ''}" onclick="toggleLike('${art.id}')" title="Relate to">
+          <button class="icon-btn bordered ${isLiked ? 'active-heart' : ''}" onclick="toggleLike('${art.id}')" title="Mark as relatable">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="${isLiked ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.8"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
             ${isLiked ? 'Related' : 'Relate'}
           </button>
@@ -233,7 +233,7 @@ function renderDetailScreen(articleId) {
     </div>
 
     <div class="card">
-      <div class="eyebrow">Supporting Studies</div>
+      <div class="eyebrow">Research notes</div>
       ${art.studies.map(s => `
         <div class="study-item">
           <strong>${s.title}</strong>
@@ -243,7 +243,7 @@ function renderDetailScreen(articleId) {
     </div>
 
     <div class="card">
-      <div class="eyebrow">Actions &amp; Mindset Shifts</div>
+      <div class="eyebrow">Things to try</div>
       <p style="font-size: 12px; color: var(--ink-muted); margin-top: 2px;">Highlight any line to keep it in your Memories tab.</p>
       ${actionsHtml}
     </div>
@@ -325,7 +325,7 @@ function renderArchiveArticles() {
 
   const listEl = document.getElementById('archive-articles-list');
   if (items.length === 0) {
-    listEl.innerHTML = `<div class="empty-state">No saved articles in this topic yet.<br/>Bookmark or relate to an article after a check-in.</div>`;
+    listEl.innerHTML = `<div class="empty-state">No saved articles in this topic yet.<br/>Save or relate to an article after a check-in.</div>`;
     return;
   }
 
@@ -379,7 +379,7 @@ function renderArchiveMemories() {
       <div class="memory-entry">
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
           <span class="tag">${m.naming}</span>
-          <span style="font-size: 11px; color: var(--ink-muted);">${m.date}</span>
+          <span style="font-size: 12px; color: var(--ink-muted);">${m.date}</span>
         </div>
         <p style="font-size: 13px; color: var(--ink-secondary); line-height: 1.5;">"${escapeHtml(m.input)}"</p>
       </div>
@@ -388,15 +388,15 @@ function renderArchiveMemories() {
 
   const hiEl = document.getElementById('archive-highlights-list');
   if (state.highlights.length === 0) {
-    hiEl.innerHTML = `<div class="empty-state">No highlighted phrases yet.<br/>Tap "Highlight" on any action step in Screen 4.</div>`;
+    hiEl.innerHTML = `<div class="empty-state">No highlighted lines yet.<br/>Tap "Highlight" on any tip to keep it here.</div>`;
   } else {
     hiEl.innerHTML = state.highlights.map(h => `
       <div class="highlight-chip-card">
         <div>
           <div style="margin-bottom: 3px;">${escapeHtml(h.text)}</div>
-          <span style="font-size: 10.5px; color: var(--ink-muted);">${h.source}</span>
+          <span style="font-size: 12px; color: var(--ink-muted);">${h.source}</span>
         </div>
-        <button class="icon-btn" style="padding: 2px 6px; font-size: 11px;" onclick="removeHighlight('${h.id}')" title="Remove">&times;</button>
+        <button class="icon-btn" style="padding: 2px 6px; font-size: 14px;" onclick="removeHighlight('${h.id}')" title="Remove">&times;</button>
       </div>
     `).join('');
   }
@@ -419,7 +419,7 @@ function openArticleModal(articleId) {
   document.getElementById('modal-body').innerHTML = `
     ${art.popupBody}
     <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); display: flex; gap: 8px;">
-      <button class="btn btn-sage btn-sm" style="flex: 1;" onclick="closeModal(); renderDetailScreen('${art.id}'); goTo('screen-detail');">See reasoning &amp; actions</button>
+      <button class="btn btn-sage btn-sm" style="flex: 1;" onclick="closeModal(); renderDetailScreen('${art.id}'); goTo('screen-detail');">See reasoning &amp; tips</button>
     </div>
   `;
   document.getElementById('article-modal').classList.add('open');

@@ -8,7 +8,7 @@
   --bg-subtle: #EFECE5;
   --ink-primary: #2B2A27;
   --ink-secondary: #5C5952;
-  --ink-muted: #8B877E;
+  --ink-muted: #6A665E;
   --border: #DCD7CC;
   --border-strong: #C4BEB0;
   --accent-sage: #5A6B5E;
@@ -115,7 +115,7 @@ h1, h2, h3, .serif {
 }
 
 .eyebrow {
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-muted);
@@ -238,7 +238,7 @@ h1, h2, h3, .serif {
 }
 
 .slot-caption {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin-top: 10px;
   font-style: italic;
@@ -258,7 +258,7 @@ h1, h2, h3, .serif {
 }
 
 .disclaimer-pill {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
   border: 1px solid var(--border);
   padding: 5px 11px;
@@ -310,7 +310,7 @@ h1, h2, h3, .serif {
 }
 
 .chip-group-label {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin: 16px 0 8px;
 }
@@ -383,12 +383,12 @@ h1, h2, h3, .serif {
   align-items: center;
   justify-content: space-between;
   margin-bottom: 6px;
-  font-size: 11px;
+  font-size: 12px;
   color: var(--ink-muted);
 }
 
 .tag {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 500;
   padding: 2px 8px;
   border-radius: 4px;
@@ -502,7 +502,7 @@ h1, h2, h3, .serif {
 }
 
 .stats-note {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   margin-top: 3px;
   display: block;
@@ -535,7 +535,7 @@ h1, h2, h3, .serif {
 
 .highlight-btn {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: 12px;
   padding: 4px 8px;
   border-radius: 4px;
   border: 1px solid var(--border-strong);
@@ -718,7 +718,7 @@ h1, h2, h3, .serif {
 /* Subtle Case Study Footer Outside Phone Frame */
 .desk-footer {
   margin-top: 12px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ink-muted);
   display: flex;
   align-items: center;
@@ -731,6 +731,6 @@ h1, h2, h3, .serif {
   color: var(--ink-secondary);
   text-decoration: underline;
   cursor: pointer;
-  font-size: 11.5px;
+  font-size: 12px;
   font-family: var(--font-sans);
 }

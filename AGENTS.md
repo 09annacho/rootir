@@ -57,7 +57,7 @@ Rootir/
 
 - Machine: Intel Mac (`Intel(R) Core(TM) i9-9980HK`, `x86_64`), macOS 15.3.1.
 - **Homebrew is not supported on Intel Macs** (dropped in September 2026); prefer official `.pkg` installers or MacPorts for CLI tools.
-- Tools installed: Apple Git `2.39.5` (`/usr/bin/git`), GitHub CLI `gh` (`/usr/local/bin/gh`), `nvm` `v0.41.0` (`~/.nvm`), Node.js `v26.15.1` LTS (`npm` `v11.21.3`), Python `3.14.2`, Google Chrome.
+- Tools installed: MacPorts `2.12.7` (`/opt/local/bin/port`), Git `2.56.1` (`/opt/local/bin/git`, via MacPorts; Apple Git `2.39.5` remains at `/usr/bin/git`), GitHub CLI `gh` (`/usr/local/bin/gh`), `nvm` `v0.41.0` (`~/.nvm`), Node.js `v26.15.1` LTS (`npm` `v11.21.3`), Python `3.14.2`, Google Chrome.
 
 ## Work Log
 
@@ -116,4 +116,12 @@ Rootir/
 - **Set up `carope-prototype/` design sandbox folder**
   - Created `carope-prototype/` inside the workspace with `docs/`, `references/`, and `assets/{forest,objects,paper,books}/` (with `.gitkeep` in empty folders).
   - Saved the 3 design/spec/TODO docs from Downloads into `carope-prototype/docs/` (`01_brand-and-references.md`, `02_specs-and-transitions.md`, `03_action-plan-todo.md`) and checked off the completed Step 1 setup items.
-  - Removed `[cite: 1]` artifacts from `carope-prototype/docs/02_specs-and-transitions.md`, deleted the 4 copied source files from `~/Downloads/`, and tracked/committed `carope-prototype/` in Git.
+  - Removed `[cite: 1]` artifacts from `carope-prototype/docs/02_specs-and-transitions.md`, deleted the 4 copied source files from `~/Downloads/`, and tracked/committed `carope-prototype/` in Git (`5ad38cd`, pushed to `origin/main`).
+- **Upgrade Git via MacPorts**
+  - Installed MacPorts `2.12.7` (`MacPorts-2.12.7-15-Sequoia.pkg`, SHA-256 verified) and Git `2.56.1` at `/opt/local/bin/git` to resolve the `gh` credential helper warning for Git `< 2.46`.
+  - Confirmed `zsh -l -c 'which -a git; git --version'` resolves to `/opt/local/bin/git` (`2.56.1`) via `~/.zprofile`.
+- **Edit user-facing copy (`/no-ai-slop`)**
+  - Tightened visible UI text in [index.html](index.html), [src/data/articles.js](src/data/articles.js), and [src/js/app.js](src/js/app.js): removed em dashes, repeated `<strong>What helps most:</strong>` colon reveals, identical 3-paragraph modal endings, robotic `reasoning` openers, empty adverbs, awkward labels (`clear this concept`, `Screen 4` leak, `Bookmark` vs `Save`), and unattributed `Research shows` / `Psychologists note` / `Studies show` phrases (keeping concepts stated plainly until real citations are added).
+  - Synced the pre-seeded highlight in `src/js/app.js` with the updated Digital Stress action text.
+  - Fixed WCAG AA contrast and tiny-text findings surfaced by the `impeccable` design hook: darkened `--ink-muted` from `#8B877E` to `#6A665E` (≥4.7:1 across paper/card/desk/subtle/highlight surfaces) and raised sub-12px labels in `src/styles/styles.css`, `index.html`, and `src/js/app.js` to `12px` (and the highlight remove `×` button to `14px`).
+  - Verified with Vitest (9/9), Vite build, and Playwright E2E in Chrome (1/1).
