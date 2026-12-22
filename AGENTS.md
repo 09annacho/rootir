@@ -77,6 +77,7 @@ Rootir/
   - Reviewed Antigravity views for code development (Antigravity IDE, official IDE extensions, App Auxiliary Pane panels, and `agy` CLI).
   - Noted how to check and manage context usage (UI indicator / `/context` in CLI, `/compact` in chat).
 - **Agent documentation**
+  - `0249125` — `Add AGENTS.md with project notes and work log`.
   - Created `AGENTS.md` with project context, architecture conventions, environment notes, and this work log.
 - **Split prototype into separate files**
   - Extracted [self_archive_prototype.html](self_archive_prototype.html) into [index.html](index.html) (225 lines), [styles.css](styles.css) (736 lines), and [app.js](app.js) (602 lines) while keeping the original standalone file intact.
@@ -102,3 +103,17 @@ Rootir/
   - Replaced `tests/test_static.py` and `tests/test_ui_e2e.py` with [tests/matcher.test.js](tests/matcher.test.js) (Vitest, 9 tests) and [tests/ui.spec.js](tests/ui.spec.js) (Playwright E2E full 5-screen flow).
   - Verified: `npm test` (9/9 in 13ms), `npm run build` (`dist/` built in 128ms with relative `./assets/` paths), and `npm run test:e2e` (1/1 in 5.0s, zero console/page/404 errors).
   - Updated `README.md` and `AGENTS.md`.
+  - `148ba91` — committed and pushed the Vite/ES modules/Vitest/Playwright migration to `origin/main`.
+
+### 2026-12-22
+
+- **Session close-out & open follow-ups**
+  - Verified repo state is clean on `main` synced with `origin/main` (`148ba91`).
+  - Noted follow-ups for future sessions:
+    - Live GitHub Pages demo still points at `self_archive_prototype.html`; consider adding a GitHub Actions workflow to build and deploy `dist/` so the Vite app is published automatically.
+    - `npm audit` reported 3 dev-only dependency advisories (not bundled into `dist/`); left untouched to avoid breaking changes.
+    - Candidate next features: custom illustration in `src/assets/`, expanding `ARTICLES_DB` with visible match reasons, Archive search/edit/delete/export, deeper check-in prompts, and accessibility polish.
+- **Set up `carope-prototype/` design sandbox folder**
+  - Created `carope-prototype/` inside the workspace with `docs/`, `references/`, and `assets/{forest,objects,paper,books}/` (with `.gitkeep` in empty folders).
+  - Saved the 3 design/spec/TODO docs from Downloads into `carope-prototype/docs/` (`01_brand-and-references.md`, `02_specs-and-transitions.md`, `03_action-plan-todo.md`) and checked off the completed Step 1 setup items.
+  - Removed `[cite: 1]` artifacts from `carope-prototype/docs/02_specs-and-transitions.md`, deleted the 4 copied source files from `~/Downloads/`, and tracked/committed `carope-prototype/` in Git.
