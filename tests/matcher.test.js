@@ -89,7 +89,8 @@ describe('project structure integrity', () => {
     }
     expect(html.toLowerCase()).toContain('not medical advice');
     expect(html).toContain('type="module"');
-    expect(html).toContain('/src/js/app.js');
+    expect(html).toContain('./src/js/app.js');
+    expect(html).toContain('./src/styles/styles.css');
     expect(html).not.toContain('<style>');
     expect(html).not.toContain('<script>');
   });

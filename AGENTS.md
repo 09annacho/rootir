@@ -125,3 +125,7 @@ Rootir/
   - Synced the pre-seeded highlight in `src/js/app.js` with the updated Digital Stress action text.
   - Fixed WCAG AA contrast and tiny-text findings surfaced by the `impeccable` design hook: darkened `--ink-muted` from `#8B877E` to `#6A665E` (≥4.7:1 across paper/card/desk/subtle/highlight surfaces) and raised sub-12px labels in `src/styles/styles.css`, `index.html`, and `src/js/app.js` to `12px` (and the highlight remove `×` button to `14px`).
   - Verified with Vitest (9/9), Vite build, and Playwright E2E in Chrome (1/1).
+- **Fix relative asset paths & add GitHub Pages deploy workflow**
+  - Updated [index.html](index.html) asset references from `/src/...` to `./src/...` (and tightened the assertion in [tests/matcher.test.js](tests/matcher.test.js)) so paths stay relative to the project root.
+  - Added [.github/workflows/deploy.yml](.github/workflows/deploy.yml) to run `npm ci`, `npm test`, `npm run build`, and deploy `dist/` to GitHub Pages on pushes to `main`.
+  - Updated [README.md](README.md) with the GitHub Actions deployment note and reminder to use `npm run dev` locally.

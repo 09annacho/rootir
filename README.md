@@ -2,7 +2,7 @@
 
 An interactive, mobile-first UX research prototype for **Self Archive**: a quiet daily reflection tool that helps users put words to how their day felt and connects check-ins to psychology-backed concepts.
 
-> **Live Demo:** [https://09annacho.github.io/rootir/self_archive_prototype.html](https://09annacho.github.io/rootir/self_archive_prototype.html) *(and [https://09annacho.github.io/rootir/](https://09annacho.github.io/rootir/) via `index.html` once pushed)*
+> **Live Demo:** [https://09annacho.github.io/rootir/](https://09annacho.github.io/rootir/) *(deployed from `dist/` via `.github/workflows/deploy.yml` once GitHub Pages source is set to **GitHub Actions**)* · Standalone snapshot: [self_archive_prototype.html](self_archive_prototype.html)
 
 > **Disclaimer:** This is an educational reflection prototype, not medical advice. Matching is deterministic and rule-based, peer statistics shown in the UI are sample placeholder data, and all entries stay locally in your browser.
 
@@ -17,7 +17,7 @@ npm run build    # Build static site into dist/ (GitHub Pages-ready)
 npm run preview  # Preview the production dist/ build locally
 ```
 
-You can still open the original single-file copy [self_archive_prototype.html](self_archive_prototype.html) directly in a browser if you want a zero-tooling snapshot.
+Run `npm run dev` to preview the modular app locally (double-clicking `index.html` directly over `file://` will not run ES modules). You can still open the original single-file copy [self_archive_prototype.html](self_archive_prototype.html) directly in a browser if you want a zero-tooling snapshot.
 
 On desktop screens, the app renders inside a centered mobile frame (`420px` wide) with a **Reset demo data** button in the footer to clear saved browser state and restore the initial sample entries.
 
